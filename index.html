@@ -1,432 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Karl's Lock-In Dashboard</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <style>
-    body { font-family: "STIX Two Text", serif; }
-    .glass {
-      backdrop-filter: blur(10px);
-      background: rgba(255,255,255,0.7);
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #f5f3ef;
+    font-family: Georgia, serif;
+  }
+
+  .stage {
+    perspective: 1200px;
+  }
+
+  .book {
+    width: 260px;
+    height: 360px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateY(-24deg) rotateX(6deg);
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .book:hover {
+    transform: rotateY(-8deg) rotateX(2deg) translateY(-6px);
+  }
+
+  /* Front Cover */
+  .cover {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(145deg, #2b2623, #181513);
+    color: #f4efe6;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 2px 6px 6px 2px;
+    box-shadow: 18px 24px 40px rgba(0, 0, 0, 0.22);
+    transform: translateZ(18px);
+  }
+
+  /* Left Spine */
+  .spine {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 36px;
+    height: 360px;
+    background: #14110f;
+    color: #c9b99a;
+    transform-origin: left;
+    transform: rotateY(-90deg) translateX(-18px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  /* Right Paper Block */
+  .pages {
+    position: absolute;
+    top: 4px;
+    right: 0;
+    width: 34px;
+    height: 352px;
+    background: repeating-linear-gradient(
+      to right,
+      #ece6da 0px,
+      #dcd4c4 2px,
+      #f5f0e6 4px
+    );
+    transform-origin: right;
+    transform: rotateY(90deg) translateX(17px);
+  }
+</style>
 </head>
-<body class="min-h-screen">
-
-  <div class="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
-
-    <!-- Header -->
-    <div class="text-center mb-8">
-      <p class="text-sm uppercase tracking-[0.3em] text-rose-500 font-semibold">LOCK-IN SEMESTER</p>
-      <h1 class="text-3xl sm:text-4xl font-bold mt-2">Karl's Daily Dashboard</h1>
-      <p class="text-gray-600 mt-2">One disciplined day at a time 🌱</p>
-    </div>
-
-    <!-- Quote -->
-    <div class="glass rounded-3xl border border-white/60 p-5 mb-6 shadow-sm">
-      <p id="quote" class="text-center italic text-lg"></p>
-    </div>
-
-    <!-- Progress -->
-    <div class="glass rounded-3xl border border-white/60 p-5 mb-6 shadow-sm">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="font-semibold text-lg">Today's Progress</h2>
-        <span id="progressText" class="font-bold text-rose-600">0 / 6</span>
-      </div>
-      <div class="w-full bg-rose-100 rounded-full h-3 overflow-hidden">
-        <div id="progressBar" class="h-full bg-gradient-to-r from-rose-400 to-purple-400 rounded-full transition-all duration-500" style="width:0%"></div>
-      </div>
-    </div>
-
-    <div class="grid lg:grid-cols-2 gap-6">
-
-<!-- Dynamic Daily Lock-In -->
-<div class="glass rounded-3xl border border-white/60 p-5 shadow-sm">
-  <div class="flex items-center justify-between mb-4">
-    <h2 class="text-xl font-semibold flex items-center gap-2">✅ Daily Lock-In</h2>
-    <button id="addTask" class="rounded-xl bg-rose-500 text-white px-4 py-2 hover:bg-rose-600 transition text-sm">
-  + Add
-</button>
-  </div>
-
-  <div id="taskList" class="space-y-3"></div>
-</div>
-
-      <!-- Top priorities -->
-      <div class="glass rounded-3xl border border-white/60 p-5 shadow-sm">
-        <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">🎯 Top 3 Priorities</h2>
-        <div class="space-y-3">
-          <input id="p1" type="text" placeholder="Priority #1" class="w-full rounded-xl border border-rose-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-rose-300">
-          <input id="p2" type="text" placeholder="Priority #2" class="w-full rounded-xl border border-rose-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-rose-300">
-          <input id="p3" type="text" placeholder="Priority #3" class="w-full rounded-xl border border-rose-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-rose-300">
-        </div>
-      </div>
-
-      <!-- Job tracker -->
-      <div class="glass rounded-3xl border border-white/60 p-5 shadow-sm lg:col-span-2">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-semibold flex items-center gap-2">💼 Job Applications</h2>
-          <button id="addJob" class="rounded-xl bg-rose-500 text-white px-4 py-2 hover:bg-rose-600 transition">+ Add</button>
-        </div>
-        <div id="jobList" class="space-y-2"></div>
-      </div>
-
-<!-- French diary with archive -->
-<div class="glass rounded-3xl border border-white/60 p-5 shadow-sm lg:col-span-2">
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-    <h2 class="text-xl font-semibold flex items-center gap-2">🇫🇷 French Diary</h2>
-<button id="enterDiary" class="rounded-xl bg-green-500 text-white px-4 py-2 hover:bg-green-600 transition text-sm">
-  Enter
-</button>
-  </div>
-
-  <textarea
-    id="diaryText"
-    rows="8"
-    placeholder="Aujourd'hui, j'ai commencé à changer ma routine..."
-    class="w-full rounded-2xl border border-rose-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-rose-300 resize-none"
-  ></textarea>
-
-  <p class="text-sm text-gray-500 mt-2">
-    Tip: write at least 3 sentences every night 🌙
-  </p>
-
-  <div class="mt-8">
-    <div class="flex items-center justify-between mb-3">
-      <h3 class="text-lg font-semibold flex items-center gap-2">📚 Diary Archive</h3>
-      <button id="clearArchive" class="rounded-xl bg-red-100 text-red-600 px-4 py-2 hover:bg-red-200 transition text-sm">
-  Clear All
-</button>
-    </div>
-
-    <div id="archiveList" class="space-y-3">
-      <p class="text-sm text-gray-500">No diary entries yet.</p>
-    </div>
-  </div>
-</div>
-
-    </div>
-
-    <!-- Footer -->
-    <div class="text-center mt-8 text-sm text-gray-500">
-      Built by Karl ✨ • Saved locally on this device
-    </div>
-
-  </div>
-
-  <script>
-    const quotes = [
-      "Discipline is remembering what you want.",
-      "Small consistent actions create extraordinary results.",
-      "You do not need to be perfect; you need to keep showing up.",
-      "Water the version of yourself you want to become.",
-      "A seed grows in silence before it blooms."
-    ];
-
-    document.getElementById('quote').textContent =
-      quotes[Math.floor(Math.random() * quotes.length)];
-
-// Dynamic Daily Lock-In
-const taskList = document.getElementById('taskList');
-const addTaskBtn = document.getElementById('addTask');
-
-function getTasks() {
-  return JSON.parse(localStorage.getItem('dailyTasks') || '[]');
-}
-
-function saveTasks(tasks) {
-  localStorage.setItem('dailyTasks', JSON.stringify(tasks));
-}
-
-function updateProgress() {
-  const tasks = getTasks();
-  const checked = tasks.filter(t => t.done).length;
-  const total = tasks.length || 1;
-  const percent = (checked / total) * 100;
-
-  document.getElementById('progressText').textContent = `${checked} / ${tasks.length}`;
-  document.getElementById('progressBar').style.width = percent + '%';
-}
-
-function renderTasks() {
-  const tasks = getTasks();
-
-  taskList.innerHTML = '';
-
-  if (tasks.length === 0) {
-    taskList.innerHTML = '<p class="text-sm text-gray-500">No tasks yet. Click “Add” to create one 🌱</p>';
-  }
-
-  tasks.forEach((task, index) => {
-    const row = document.createElement('div');
-    row.className = 'flex items-center gap-3 bg-white/70 border border-rose-100 rounded-xl p-3';
-
-    row.innerHTML = `
-      <input type="checkbox" class="h-5 w-5 accent-rose-500" ${task.done ? 'checked' : ''}>
-      <input type="text" value="${task.text}" class="flex-1 bg-transparent outline-none">
-      <button class="text-red-500 hover:text-red-700 text-sm">Delete</button>
-    `;
-
-    const checkbox = row.querySelector('input[type="checkbox"]');
-    const textInput = row.querySelector('input[type="text"]');
-    const deleteBtn = row.querySelector('button');
-
-    checkbox.addEventListener('change', () => {
-      const updated = getTasks();
-      updated[index].done = checkbox.checked;
-      saveTasks(updated);
-      updateProgress();
-    });
-
-    textInput.addEventListener('input', () => {
-      const updated = getTasks();
-      updated[index].text = textInput.value;
-      saveTasks(updated);
-    });
-
-    deleteBtn.addEventListener('click', () => {
-      const updated = getTasks();
-      updated.splice(index, 1);
-      saveTasks(updated);
-      renderTasks();
-    });
-
-    taskList.appendChild(row);
-  });
-
-  updateProgress();
-}
-
-addTaskBtn.addEventListener('click', () => {
-  const tasks = getTasks();
-
-  tasks.push({
-    text: 'New task',
-    done: false
-  });
-
-  saveTasks(tasks);
-  renderTasks();
-});
-
-if (!localStorage.getItem('dailyTasks')) {
-  saveTasks([
-    { text: 'Exercise / lift', done: false },
-    { text: 'French study', done: false },
-    { text: 'Portfolio work', done: false },
-    { text: 'Creative Director task', done: false },
-    { text: 'French diary', done: false },
-    { text: 'Sleep before midnight', done: false }
-  ]);
-}
-
-renderTasks();
-
-    // Save priorities
-    ['p1','p2','p3'].forEach(id => {
-      const el = document.getElementById(id);
-      el.value = localStorage.getItem(id) || '';
-      el.addEventListener('input', () => localStorage.setItem(id, el.value));
-    });
-
-// French Diary with Enter + Edit + Archive
-const diary = document.getElementById('diaryText');
-const enterDiaryBtn = document.getElementById('enterDiary');
-const archiveList = document.getElementById('archiveList');
-const clearArchiveBtn = document.getElementById('clearArchive');
-
-// Autosave draft while typing
-diary.value = localStorage.getItem('diaryDraft') || '';
-diary.addEventListener('input', () => {
-  localStorage.setItem('diaryDraft', diary.value);
-});
-
-function getDiaryArchive() {
-  return JSON.parse(localStorage.getItem('diaryArchive') || '[]');
-}
-
-function saveDiaryArchive(entries) {
-  localStorage.setItem('diaryArchive', JSON.stringify(entries));
-}
-
-function renderArchive() {
-  const entries = getDiaryArchive();
-
-  if (entries.length === 0) {
-    archiveList.innerHTML = '<p class="text-sm text-gray-500">No diary entries yet.</p>';
-    return;
-  }
-
-  archiveList.innerHTML = '';
-
-  entries.slice().reverse().forEach((entry, reverseIndex) => {
-    const actualIndex = entries.length - 1 - reverseIndex;
-
-    const card = document.createElement('div');
-    card.className = 'bg-white/80 border border-rose-100 rounded-2xl p-4';
-
-    card.innerHTML = `
-      <div class="flex items-start justify-between gap-3 mb-2">
+<body>
+  <div class="stage">
+    <div class="book">
+      <div class="spine">KARL DULCE • VOL. 01</div>
+      <div class="cover">
+        <small style="letter-spacing: 2px; opacity: 0.7;">SELECTED WORKS</small>
         <div>
-          <p class="font-semibold text-rose-700">${entry.date}</p>
-          <p class="text-xs text-gray-500">${entry.time}</p>
+          <h2 style="margin: 0 0 8px; font-weight: normal; font-size: 28px;">Taho &amp; Other Studies</h2>
+          <p style="margin: 0; font-size: 13px; opacity: 0.75;">Poetry, Stylistic Analysis &amp; Visuals</p>
         </div>
-        <div class="flex gap-2">
-          <button class="edit-entry text-blue-600 hover:text-blue-800 text-sm">Edit</button>
-          <button class="delete-entry text-red-500 hover:text-red-700 text-sm">Delete</button>
-        </div>
+        <span style="font-size: 12px; opacity: 0.6;">2026 Edition →</span>
       </div>
-
-      <div class="entry-content whitespace-pre-wrap leading-relaxed">${entry.text}</div>
-    `;
-
-    // Delete entry
-    card.querySelector('.delete-entry').addEventListener('click', () => {
-      const updated = getDiaryArchive();
-      updated.splice(actualIndex, 1);
-      saveDiaryArchive(updated);
-      renderArchive();
-    });
-
-    // Edit entry
-    card.querySelector('.edit-entry').addEventListener('click', () => {
-      const contentDiv = card.querySelector('.entry-content');
-      const oldText = entries[actualIndex].text;
-
-      contentDiv.innerHTML = `
-        <textarea class="w-full rounded-xl border border-rose-200 p-3 focus:outline-none focus:ring-2 focus:ring-rose-300" rows="6">${oldText}</textarea>
-        <div class="flex gap-2 mt-2">
-          <button class="save-edit px-3 py-1 rounded-lg bg-green-500 text-white text-sm hover:bg-green-600">Save</button>
-          <button class="cancel-edit px-3 py-1 rounded-lg bg-gray-200 text-sm hover:bg-gray-300">Cancel</button>
-        </div>
-      `;
-
-      const textarea = contentDiv.querySelector('textarea');
-
-      contentDiv.querySelector('.save-edit').addEventListener('click', () => {
-        const updated = getDiaryArchive();
-        updated[actualIndex].text = textarea.value.trim() || oldText;
-        saveDiaryArchive(updated);
-        renderArchive();
-      });
-
-      contentDiv.querySelector('.cancel-edit').addEventListener('click', () => {
-        renderArchive();
-      });
-    });
-
-    archiveList.appendChild(card);
-  });
-}
-
-// ENTER button → move diary entry to archive
-enterDiaryBtn.addEventListener('click', () => {
-  const text = diary.value.trim();
-
-  if (!text) {
-    alert('Write something in your diary first 💜');
-    return;
-  }
-
-  const now = new Date();
-
-  const date = now.toLocaleDateString('en-PH', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
-
-  const time = now.toLocaleTimeString('en-PH', {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-
-  const entries = getDiaryArchive();
-
-  entries.push({
-    date,
-    time,
-    text
-  });
-
-  saveDiaryArchive(entries);
-
-  // Clear current entry
-  diary.value = '';
-  localStorage.removeItem('diaryDraft');
-
-  renderArchive();
-
-  alert('Diary entry archived 🌙📚');
-});
-
-// Clear all archive
-clearArchiveBtn.addEventListener('click', () => {
-  if (confirm('Delete all diary entries? This cannot be undone.')) {
-    localStorage.removeItem('diaryArchive');
-    renderArchive();
-  }
-});
-
-// Initial render
-renderArchive();
-
-    // Job tracker
-    const jobList = document.getElementById('jobList');
-    const addJobBtn = document.getElementById('addJob');
-
-    function renderJobs() {
-      const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
-      jobList.innerHTML = '';
-
-      if (jobs.length === 0) {
-        jobList.innerHTML = '<p class="text-gray-500 text-sm">No applications yet.</p>';
-        return;
-      }
-
-      jobs.forEach((job, index) => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center gap-2 bg-white/70 border border-rose-100 rounded-xl p-3';
-
-        row.innerHTML = `
-          <input value="${job}" class="flex-1 bg-transparent outline-none" />
-          <button class="text-red-500 hover:text-red-700">✕</button>
-        `;
-
-        const input = row.querySelector('input');
-        const del = row.querySelector('button');
-
-        input.addEventListener('input', () => {
-          jobs[index] = input.value;
-          localStorage.setItem('jobs', JSON.stringify(jobs));
-        });
-
-        del.addEventListener('click', () => {
-          jobs.splice(index, 1);
-          localStorage.setItem('jobs', JSON.stringify(jobs));
-          renderJobs();
-        });
-
-        jobList.appendChild(row);
-      });
-    }
-
-    addJobBtn.addEventListener('click', () => {
-      const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
-      jobs.push('New application');
-      localStorage.setItem('jobs', JSON.stringify(jobs));
-      renderJobs();
-    });
-
-    renderJobs();
-  </script>
-
+      <div class="pages"></div>
+    </div>
+  </div>
 </body>
 </html>
-
